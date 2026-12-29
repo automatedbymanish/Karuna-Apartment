@@ -92,6 +92,7 @@
     <div class="tabs">
       <button id="btnCollection" class="active" onclick="switchTab('Collection')">Collection</button>
       <button id="btnExpense" onclick="switchTab('Expense')">Expense</button>
+      <button id="btnPending" onclick="switchTab('Pending')">Pending</button>
       <button id="btnSummary" onclick="switchTab('Summary')">Summary</button>
     </div>
 
@@ -104,6 +105,10 @@
       <button class="add" onclick="addExpenseLine()">+ Add Expense</button>
       <div class="floor" id="savedTitle"></div>
       <div id="savedExpenses"></div>
+    </div>
+
+    <div class="hidden" id="formPending">
+      <div id="pendingList"></div>
     </div>
 
     <div class="hidden" id="formSummary">
@@ -125,7 +130,7 @@
       set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
     };
     // Paste your Apps Script /exec URL between the quotes. 
-    const APP_URL = 'https://script.google.com/macros/s/AKfycbw1DWABZZBRH5enaJKyNCtF2wV1lZazwzR8iWBCowUqlxFPmLCGEA4O9603-wuHLKWp/exec';
+    const APP_URL = '';
     const memory = { url: APP_URL || store.get('karunaUrl') };
 
     function askSettings() {
@@ -209,11 +214,12 @@
 
     function switchTab(name) {
       activeForm = name;
-      ['Collection', 'Expense', 'Summary'].forEach(t => {
+      ['Collection', 'Expense', 'Pending', 'Summary'].forEach(t => {
         el('form' + t).classList.toggle('hidden', t !== name);
         el('btn' + t).classList.toggle('active', t === name);
       });
-      el('footer').classList.toggle('hidden', name === 'Summary');
+      el('footer').classList.toggle('hidden', name === 'Summary' || name === 'Pending');
+      if (name === 'Pending') loadPending();
       if (name === 'Summary') loadSummary();
       updateButton();
     }
@@ -259,6 +265,26 @@
         })
         .withFailureHandler(err => show('Load failed: ' + err.message))
         .karunaGetSummary(tab);
+    }
+
+    function loadPending() {
+      el('pendingList').replaceChildren(make('div', 'card', 'Loading...'));
+      google.script.run
+        .withSuccessHandler(response => {
+          const d = JSON.parse(response);
+          if (!d.rows.length) {
+            el('pendingList').replaceChildren(make('div', 'card', 'No pending dues.'));
+            return;
+          }
+          el('pendingList').replaceChildren(summaryCard('Pending Dues (' + d.rows.length + ')',
+            d.rows.map(p => [p.months ? p.name + ' (' + p.months + ')' : p.name, money(p.amount)]),
+            'Total Pending', money(d.total)));
+        })
+        .withFailureHandler(err => {
+          el('pendingList').replaceChildren();
+          show('Load failed: ' + err.message, 'error');
+        })
+        .karunaGetPending();
     }
 
     function savePdf() {
@@ -458,6 +484,7 @@
             updateButton();
             el('toast').className = '';
             if (activeForm === 'Summary') loadSummary();
+            if (activeForm === 'Pending') loadPending();
           } catch (err) {
             show('Load failed: ' + err.message);
           }
