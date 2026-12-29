@@ -145,3 +145,23 @@ function karunaAddPending_(sourceName) {
     karunaWritePending_(pending.sheet, entry, name);
   });
 }
+
+// Pending sheet as a list for the app (read only)
+function karunaGetPending() {
+  const sheet = SpreadsheetApp.getActive().getSheetByName(KARUNA_PENDING_SHEET);
+  if (!sheet) throw new Error('Sheet "' + KARUNA_PENDING_SHEET + '" not found.');
+
+  const rows = [];
+  let total = 0;
+  const last = sheet.getLastRow();
+  if (last) {
+    sheet.getRange(1, 1, last, 3).getDisplayValues().forEach(function (r) {
+      const name = r[0].trim();
+      const amount = Number(r[1].replace(/[^\d.]/g, '')) || 0;
+      if (!name || !amount) return; // skips the header and cleared dues
+      rows.push({ name: name, amount: amount, months: r[2].trim() });
+      total += amount;
+    });
+  }
+  return JSON.stringify({ rows: rows, total: total });
+}
