@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1a4fb4">
+  <title>Karuna Apartment</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 8px; font-family: 'Segoe UI', Roboto, Arial, sans-serif; background: #eef2f9; color: #1f2937; }
+    .wrap { max-width: 480px; margin: 0 auto 90px; padding: 0 14px 14px; border: 2px solid #1a4fb4; border-radius: 24px; background: #f7f9fd; overflow: hidden; }
+    header { background: linear-gradient(135deg, #1a4fb4, #4a86e8); color: #fff; margin: 0 -14px; padding: 22px 18px 58px; border-radius: 0 0 26px 26px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 21px; }
+    header p { margin: 3px 0 0; font-size: 12px; opacity: .85; }
+    .month { display: flex; flex-direction: column; gap: 8px; }
+    #tab, #newMonth { border: 0; border-radius: 20px; padding: 8px 12px; font-size: 14px; font-weight: 600; }
+    #tab { color: #1a4fb4; background: #fff; }
+    #newMonth { color: #fff; background: rgba(255, 255, 255, .22); }
+    .card { background: #fff; border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(31, 62, 120, .10); }
+    .summary { margin-top: -40px; }
+    .stats { display: flex; text-align: center; }
+    .stats div { flex: 1; }
+    .stats b { display: block; font-size: 22px; }
+    .stats span { font-size: 12px; color: #6b7280; }
+    .tabs { display: flex; background: #dfe6f3; border-radius: 14px; padding: 4px; margin-bottom: 14px; }
+    .tabs button { flex: 1; border: 0; background: transparent; padding: 10px; border-radius: 11px; font-size: 15px; font-weight: 600; color: #52627d; }
+    .tabs button.active { background: #fff; color: #1a4fb4; box-shadow: 0 2px 6px rgba(0, 0, 0, .10); }
+    .group { border: 1px solid rgba(0, 0, 0, .07); border-radius: 18px; padding: 10px 10px 2px; margin-bottom: 12px; }
+    .floor { margin: 2px 4px 8px; font-size: 13px; font-weight: 700; color: #1a4fb4; }
+    .row { background: #fff; border-radius: 14px; padding: 11px 12px; margin-bottom: 8px; border: 2px solid transparent; }
+    .row.selected { border-color: #22a06b; background: #f1fbf6; }
+    .row.done { background: rgba(255, 255, 255, .6); }
+    .row.done .name { color: #6b7280; }
+    .top { display: flex; align-items: center; gap: 8px; }
+    .name { flex: 1; font-size: 14px; font-weight: 600; }
+    .amt { width: 84px; padding: 9px; font-size: 15px; border: 1.5px solid #dbe1ec; border-radius: 10px; }
+    .tick { width: 40px; height: 40px; border: 0; border-radius: 10px; background: #e8eefc; color: #1a4fb4; font-size: 18px; font-weight: 700; }
+    .selected .tick { background: #22a06b; color: #fff; }
+    .extra { display: none; }
+    .selected .extra { display: block; }
+    .extra .field { margin-top: 8px; }
+    .badge { font-size: 13px; font-weight: 700; color: #1c8a5a; text-align: right; }
+    .badge small { display: block; font-size: 11px; font-weight: 500; color: #6b7280; }
+    .field { width: 100%; padding: 11px; font-size: 15px; border: 1.5px solid #dbe1ec; border-radius: 12px; background: #fbfcfe; }
+    .line { display: flex; gap: 8px; margin-top: 8px; }
+    .remove { width: 40px; flex-shrink: 0; border: 0; border-radius: 10px; background: #fdecec; color: #c93c37; font-size: 18px; }
+    .add { width: 100%; padding: 13px; margin-bottom: 14px; border: 2px dashed #9db3df; border-radius: 14px; background: transparent; color: #1a4fb4; font-size: 15px; font-weight: 700; }
+    .save { display: block; width: 100%; max-width: 452px; margin: 0 auto; padding: 15px; border: 0; border-radius: 13px; background: #1a4fb4; color: #fff; font-size: 16px; font-weight: 700; }
+    .save:disabled { opacity: .5; }
+    .footer { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; padding: 10px 14px; box-shadow: 0 -4px 14px rgba(0, 0, 0, .08); }
+    .hidden { display: none; }
+    .due { display: block; font-size: 11px; color: #d97706; }
+    .months { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 4px; }
+    .chip { flex: 0 0 auto; padding: 8px 14px; border: 1.5px solid #cfd9ee; border-radius: 20px; background: #fff; color: #52627d; font-weight: 600; }
+    .chip.pendingMonth { border-color: #d97706; color: #d97706; }
+    .chip.on { background: #22a06b; border-color: #22a06b; color: #fff; }
+    .sum { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .sum td { padding: 8px 4px; border-bottom: 1px solid #e5e7eb; }
+    .sum td:last-child { text-align: right; white-space: nowrap; }
+    .sum .total td { font-weight: 700; border-top: 2px solid #1a4fb4; }
+    #pdfLink { display: block; text-align: center; margin: 12px 0; font-weight: 700; color: #1a4fb4; }
+    #toast { position: fixed; left: 50%; bottom: 82px; transform: translateX(-50%); width: 90%; max-width: 440px; padding: 13px; border-radius: 12px; text-align: center; font-weight: 600; color: #fff; background: #1f2937; display: none; z-index: 5; }
+    #toast.show { display: block; }
+    #toast.ok { background: #1c8a5a; }
+    #toast.error { background: #c93c37; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1 ondblclick="resetSettings()">Karuna Apartment</h1>
+        <p>Collection &amp; Expense Entry</p>
+      </div>
+      <div class="month">
+        <select id="tab" onchange="load(this.value)"></select>
+        <button id="newMonth" onclick="createMonth()">+ New Month</button>
+      </div>
+    </header>
+
+    <div class="card summary">
+      <div class="stats">
+        <div><b id="paid" style="color:#22a06b">-</b><span>Paid</span></div>
+        <div><b id="pending" style="color:#d97706">-</b><span>Pending</span></div>
+        <div><b id="total" style="color:#1a4fb4">-</b><span>Collected</span></div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button id="btnCollection" class="active" onclick="switchTab('Collection')">Collection</button>
+      <button id="btnExpense" onclick="switchTab('Expense')">Expense</button>
+      <button id="btnSummary" onclick="switchTab('Summary')">Summary</button>
+    </div>
+
+    <div id="formCollection">
+      <div id="list"></div>
+    </div>
+
+    <div class="hidden" id="formExpense">
+      <div id="expenseLines"></div>
+      <button class="add" onclick="addExpenseLine()">+ Add Expense</button>
+      <div class="floor" id="savedTitle"></div>
+      <div id="savedExpenses"></div>
+    </div>
+
+    <div class="hidden" id="formSummary">
+      <div id="summary"></div>
+      <button class="save" id="pdfButton" onclick="savePdf()">Save as PDF</button>
+      <a id="pdfLink" class="hidden" target="_blank">Open saved PDF</a>
+    </div>
+  </div>
+
+  <div class="footer" id="footer">
+    <button class="save" id="saveAll" onclick="saveAll()" disabled>Save All</button>
+  </div>
+  <div id="toast"></div>
+
+  <script>
+    // Replaces google.script.run with calls to the Apps Script API
+    const store = {
+      get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
+      set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
+    };
+    const memory = { url: store.get('karunaUrl'), key: store.get('karunaKey') };
+
+    function askSettings() {
+      if (!memory.url) {
+        memory.url = (prompt('Paste the Apps Script web app URL') || '').trim();
+        store.set('karunaUrl', memory.url);
+      }
+      if (!memory.key) {
+        memory.key = (prompt('Enter the API key') || '').trim();
+        store.set('karunaKey', memory.key);
+      }
+    }
+
+    function resetSettings() {
+      if (!confirm('Reset the URL and API key?')) return;
+      store.set('karunaUrl', '');
+      store.set('karunaKey', '');
+      location.reload();
+    }
+
+    async function callApi(action, args) {
+      askSettings();
+      const response = await fetch(memory.url, {
+        method: 'POST',
+        body: JSON.stringify({ key: memory.key, action: action, args: args })
+      });
+      const reply = await response.json();
+      if (!reply.ok) {
+        if (reply.error === 'Unauthorized') {
+          memory.key = '';
+          store.set('karunaKey', '');
+        }
+        throw new Error(reply.error);
+      }
+      return reply.result;
+    }
+
+    function runner(success, failure) {
+      return new Proxy({}, {
+        get: (target, name) => {
+          if (name === 'withSuccessHandler') return fn => runner(fn, failure);
+          if (name === 'withFailureHandler') return fn => runner(success, fn);
+          return (...args) => callApi(name, args).then(success, failure);
+        }
+      });
+    }
+    window.google = { script: { get run() { return runner(() => {}, () => {}); } } };
+
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  </script>
+
+  <script>
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    let rate = 700;
+    let currentMonth = 0;
+    // One light color per floor, in sheet order
+    const FLOOR_COLORS = ['#e3f0ff', '#e6f6e9', '#fff3dc', '#f3e8fd', '#ffe8ee'];
+    const el = id => document.getElementById(id);
+    let activeForm = 'Collection';
+    let freeRows = 0;
+    let saving = false;
+    let toastTimer;
+
+    function show(text, type) {
+      clearTimeout(toastTimer);
+      el('toast').textContent = text;
+      el('toast').className = 'show ' + (type || '');
+      if (type) toastTimer = setTimeout(() => el('toast').className = '', 3000);
+    }
+
+    function make(tag, className, text) {
+      const node = document.createElement(tag);
+      node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    // Today's date as yyyy-mm-dd for the date input
+    function today() {
+      const d = new Date();
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().slice(0, 10);
+    }
+
+    function dateInput() {
+      const date = make('input', 'field date');
+      date.type = 'date';
+      date.value = today();
+      date.max = today();
+      return date;
+    }
+
+    function switchTab(name) {
+      activeForm = name;
+      ['Collection', 'Expense', 'Summary'].forEach(t => {
+        el('form' + t).classList.toggle('hidden', t !== name);
+        el('btn' + t).classList.toggle('active', t === name);
+      });
+      el('footer').classList.toggle('hidden', name === 'Summary');
+      if (name === 'Summary') loadSummary();
+      updateButton();
+    }
+
+    function money(value) {
+      return '\u20B9' + Number(value || 0).toLocaleString('en-IN');
+    }
+
+    function summaryCard(title, rows, totalLabel, total) {
+      const card = make('div', 'card');
+      const table = make('table', 'sum');
+      const addRow = (label, value, className) => {
+        const tr = make('tr', className || '');
+        tr.append(make('td', '', label), make('td', '', value));
+        table.append(tr);
+      };
+      rows.forEach(r => addRow(r[0], r[1]));
+      addRow(totalLabel, total, 'total');
+      card.append(make('div', 'floor', title), table);
+      return card;
+    }
+
+    function loadSummary() {
+      const tab = el('tab').value;
+      if (!tab) return;
+      el('pdfLink').classList.add('hidden');
+      el('summary').replaceChildren(make('div', 'card', 'Loading...'));
+      google.script.run
+        .withSuccessHandler(response => {
+          const d = JSON.parse(response);
+          if (d.tab !== el('tab').value) return;
+          el('summary').replaceChildren(
+            summaryCard('Collection',
+              d.people.map(p => [p.name, p.amount === '' ? 'Pending' : money(p.amount)]),
+              'Total Collection', money(d.totalCollection)),
+            summaryCard('Expenses',
+              d.expenses.map(e => [e.description, money(e.amount)]),
+              'Total Expense', money(d.totalExpense)),
+            summaryCard('Balance',
+              [['Opening Balance', money(d.opening)]],
+              'Closing Balance', money(d.closing))
+          );
+        })
+        .withFailureHandler(err => show('Load failed: ' + err.message))
+        .karunaGetSummary(tab);
+    }
+
+    function savePdf() {
+      el('pdfButton').disabled = true;
+      el('pdfLink').classList.add('hidden');
+      show('Creating PDF...');
+      google.script.run
+        .withSuccessHandler(url => {
+          el('pdfButton').disabled = false;
+          el('pdfLink').href = url;
+          el('pdfLink').classList.remove('hidden');
+          show('PDF saved in Drive.', 'ok');
+        })
+        .withFailureHandler(err => {
+          el('pdfButton').disabled = false;
+          show(err.message, 'error');
+        })
+        .karunaSaveSummaryPdf(el('tab').value);
+    }
+
+    function buildRow(p) {
+      const row = make('div', 'row');
+      const top = make('div', 'top');
+      const name = make('div', 'name', p.name);
+      if (p.due) name.append(make('small', 'due', 'Due \u20B9' + p.due + ' (' + p.dueText + ')'));
+      top.append(name);
+      row.append(top);
+
+      if (p.paid !== '') {
+        const badge = make('div', 'badge', 'Paid \u20B9' + p.paid);
+        if (p.paidOn) badge.append(make('small', '', p.paidOn));
+        top.append(badge);
+        // A paid resident with old dues can still pay
+        if (!p.due) {
+          row.classList.add('done');
+          return row;
+        }
+      }
+
+      const amount = make('input', 'amt');
+      amount.type = 'number';
+      amount.inputMode = 'numeric';
+      amount.placeholder = '\u20B9';
+      const tick = make('button', 'tick', '\u2713');
+
+      const extra = make('div', 'extra');
+      const months = make('div', 'months');
+      MONTHS.forEach((label, i) => {
+        const chip = make('button', 'chip' + (p.dueMonths.includes(i) ? ' pendingMonth' : ''), label);
+        chip.dataset.month = i;
+        chip.onclick = () => {
+          chip.classList.toggle('on');
+          const count = months.querySelectorAll('.on').length;
+          amount.value = count ? count * rate : '';
+          amount.oninput();
+        };
+        months.append(chip);
+      });
+      extra.append(months, dateInput());
+
+      amount.oninput = () => {
+        // Keep the month slider open while months are selected
+        row.classList.toggle('selected', amount.value !== '' || !!months.querySelector('.on'));
+        updateButton();
+      };
+      tick.onclick = () => {
+        if (row.classList.contains('selected')) {
+          months.querySelectorAll('.on').forEach(c => c.classList.remove('on'));
+          amount.value = '';
+        } else {
+          const preset = p.dueMonths.length ? p.dueMonths : [currentMonth];
+          preset.forEach(i => months.children[i].classList.add('on'));
+          amount.value = preset.length * rate;
+        }
+        amount.oninput();
+      };
+
+      row.classList.add('person');
+      row.dataset.row = p.row;
+      row.dataset.name = p.name;
+      top.append(amount, tick);
+      row.append(extra);
+      return row;
+    }
+
+    function addExpenseLine() {
+      const row = make('div', 'row expense');
+      const desc = make('input', 'field desc');
+      desc.placeholder = 'Description, e.g. CESC Bill';
+      const line = make('div', 'line');
+      const amount = make('input', 'field expAmount');
+      amount.type = 'number';
+      amount.inputMode = 'numeric';
+      amount.placeholder = '\u20B9 Amount';
+      const remove = make('button', 'remove', '\u2715');
+
+      desc.oninput = amount.oninput = updateButton;
+      remove.onclick = () => {
+        row.remove();
+        if (!el('expenseLines').children.length) addExpenseLine();
+        updateButton();
+      };
+
+      line.append(amount, dateInput(), remove);
+      row.append(desc, line);
+      el('expenseLines').append(row);
+    }
+
+    function collectionEntries() {
+      return [...document.querySelectorAll('.person.selected')].map(row => ({
+        row: Number(row.dataset.row),
+        name: row.dataset.name,
+        amount: row.querySelector('.amt').value,
+        date: row.querySelector('.date').value,
+        months: [...row.querySelectorAll('.chip.on')].map(c => Number(c.dataset.month))
+      }));
+    }
+
+    function expenseEntries() {
+      return [...document.querySelectorAll('.expense')].map(row => ({
+        description: row.querySelector('.desc').value.trim(),
+        amount: row.querySelector('.expAmount').value,
+        date: row.querySelector('.date').value
+      })).filter(e => e.description || e.amount);
+    }
+
+    function currentEntries() {
+      return activeForm === 'Collection' ? collectionEntries() : expenseEntries();
+    }
+
+    function updateButton() {
+      const entries = currentEntries();
+      const sum = entries.reduce((total, e) => total + (Number(e.amount) || 0), 0);
+      el('saveAll').disabled = saving || entries.length === 0;
+      el('saveAll').textContent = entries.length
+        ? 'Save All (' + entries.length + ') - \u20B9' + sum.toLocaleString('en-IN')
+        : 'Save All';
+    }
+
+    function renderCollection(people) {
+      let floor = null;
+      let group = null;
+      let colorIndex = 0;
+      el('list').replaceChildren();
+      people.forEach(p => {
+        if (p.floor !== floor) {
+          floor = p.floor;
+          group = make('div', 'group');
+          group.style.background = FLOOR_COLORS[colorIndex++ % FLOOR_COLORS.length];
+          group.append(make('div', 'floor', floor));
+          el('list').append(group);
+        }
+        group.append(buildRow(p));
+      });
+
+      const paid = people.filter(p => p.paid !== '');
+      const total = paid.reduce((sum, p) => sum + (Number(p.paid) || 0), 0);
+      el('paid').textContent = paid.length;
+      el('pending').textContent = people.length - paid.length;
+      el('total').textContent = '\u20B9' + total.toLocaleString('en-IN');
+    }
+
+    function renderExpenses(expenses) {
+      const total = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      el('savedTitle').textContent = 'Saved Expenses - \u20B9' + total.toLocaleString('en-IN') +
+        ' (' + freeRows + ' row(s) left)';
+      el('savedExpenses').replaceChildren(...expenses.map(e => {
+        const row = make('div', 'row done');
+        const top = make('div', 'top');
+        const badge = make('div', 'badge', '\u20B9' + e.amount);
+        if (e.date) badge.append(make('small', '', e.date));
+        top.append(make('div', 'name', e.description), badge);
+        row.append(top);
+        return row;
+      }));
+    }
+
+    // only: 'Collection' or 'Expense' redraws one list and keeps unsaved input in the other
+    function load(tab, only) {
+      show('Loading...');
+      google.script.run
+        .withSuccessHandler(response => {
+          try {
+            const data = JSON.parse(response);
+            el('tab').replaceChildren(...data.tabs.map(t => new Option(t, t)));
+            el('tab').value = data.tab;
+            freeRows = data.freeRows;
+            rate = data.rate;
+            currentMonth = data.month;
+
+            if (only !== 'Expense') renderCollection(data.people);
+            if (only !== 'Collection') {
+              el('expenseLines').replaceChildren();
+              addExpenseLine();
+            }
+            renderExpenses(data.expenses);
+            updateButton();
+            el('toast').className = '';
+            if (activeForm === 'Summary') loadSummary();
+          } catch (err) {
+            show('Load failed: ' + err.message);
+          }
+        })
+        .withFailureHandler(err => show('Load failed: ' + err.message))
+        .karunaGetData(tab || '');
+    }
+
+    function createMonth() {
+      if (!confirm('Create the next month? Only the balance will be carried forward.')) return;
+      el('newMonth').disabled = true;
+      show('Creating...');
+      google.script.run
+        .withSuccessHandler(name => {
+          el('newMonth').disabled = false;
+          show(name + ' created.', 'ok');
+          load(name);
+        })
+        .withFailureHandler(err => {
+          el('newMonth').disabled = false;
+          show(err.message, 'error');
+        })
+        .karunaCreateMonthFromApp();
+    }
+
+    function saveAll() {
+      const form = activeForm;
+      const entries = currentEntries();
+      if (!entries.length) return;
+
+      saving = true;
+      updateButton();
+      show('Saving...');
+
+      const runner = google.script.run
+        .withSuccessHandler(message => {
+          saving = false;
+          show(message, 'ok');
+          load(el('tab').value, form);
+        })
+        .withFailureHandler(err => {
+          saving = false;
+          updateButton();
+          show(err.message, 'error');
+        });
+
+      if (form === 'Collection') {
+        runner.karunaSaveCollections(el('tab').value, entries);
+      } else {
+        runner.karunaSaveExpenses(el('tab').value, entries);
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html>
