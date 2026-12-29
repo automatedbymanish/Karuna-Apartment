@@ -130,7 +130,7 @@
       set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
     };
     // Paste your Apps Script /exec URL between the quotes. 
-    const APP_URL = '';
+    const APP_URL = 'https://script.google.com/macros/s/AKfycbw1DWABZZBRH5enaJKyNCtF2wV1lZazwzR8iWBCowUqlxFPmLCGEA4O9603-wuHLKWp/exec';
     const memory = { url: APP_URL || store.get('karunaUrl') };
 
     function askSettings() {
