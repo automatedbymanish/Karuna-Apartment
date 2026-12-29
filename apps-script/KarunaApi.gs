@@ -8,6 +8,7 @@ function doPost(e) {
   const actions = {
     karunaGetData: karunaGetData,
     karunaGetSummary: karunaGetSummary,
+    karunaGetPending: karunaGetPending,
     karunaSaveCollections: karunaSaveCollections,
     karunaSaveExpenses: karunaSaveExpenses,
     karunaSaveSummaryPdf: karunaSaveSummaryPdf,
