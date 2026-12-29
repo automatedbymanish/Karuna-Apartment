@@ -124,23 +124,20 @@
       get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
       set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
     };
-    const memory = { url: store.get('karunaUrl'), key: store.get('karunaKey') };
+    // Paste your Apps Script /exec URL between the quotes. 
+    const APP_URL = '';
+    const memory = { url: APP_URL || store.get('karunaUrl') };
 
     function askSettings() {
       if (!memory.url) {
         memory.url = (prompt('Paste the Apps Script web app URL') || '').trim();
         store.set('karunaUrl', memory.url);
       }
-      if (!memory.key) {
-        memory.key = (prompt('Enter the API key') || '').trim();
-        store.set('karunaKey', memory.key);
-      }
     }
 
     function resetSettings() {
-      if (!confirm('Reset the URL and API key?')) return;
+      if (!confirm('Reset the URL?')) return;
       store.set('karunaUrl', '');
-      store.set('karunaKey', '');
       location.reload();
     }
 
@@ -148,16 +145,10 @@
       askSettings();
       const response = await fetch(memory.url, {
         method: 'POST',
-        body: JSON.stringify({ key: memory.key, action: action, args: args })
+        body: JSON.stringify({ action: action, args: args })
       });
       const reply = await response.json();
-      if (!reply.ok) {
-        if (reply.error === 'Unauthorized') {
-          memory.key = '';
-          store.set('karunaKey', '');
-        }
-        throw new Error(reply.error);
-      }
+      if (!reply.ok) throw new Error(reply.error);
       return reply.result;
     }
 
