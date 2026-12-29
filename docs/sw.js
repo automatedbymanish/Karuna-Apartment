@@ -1,5 +1,5 @@
 // Network first, cached copy when offline. API calls are never cached.
-const CACHE = 'karuna-v2';
+const CACHE = 'karuna-v3';
 
 self.addEventListener('fetch', event => {
   const request = event.request;

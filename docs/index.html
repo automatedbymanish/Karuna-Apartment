@@ -12,10 +12,13 @@
     * { box-sizing: border-box; }
     body { margin: 0; padding: 8px; font-family: 'Segoe UI', Roboto, Arial, sans-serif; background: #eef2f9; color: #1f2937; }
     .wrap { max-width: 480px; margin: 0 auto 90px; padding: 0 14px 14px; border: 2px solid #1a4fb4; border-radius: 24px; background: #f7f9fd; overflow: hidden; }
-    header { background: linear-gradient(135deg, #1a4fb4, #4a86e8); color: #fff; margin: 0 -14px; padding: 22px 18px 58px; border-radius: 0 0 26px 26px; display: flex; justify-content: space-between; align-items: center; }
+    header { background: linear-gradient(135deg, #1a4fb4, #4a86e8); color: #fff; margin: 0 -14px; padding: 22px 18px 58px; border-radius: 0 0 26px 26px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
     header h1 { margin: 0; font-size: 21px; }
     header p { margin: 3px 0 0; font-size: 12px; opacity: .85; }
-    .month { display: flex; flex-direction: column; gap: 8px; }
+    .month { display: flex; width: 100%; gap: 8px; }
+    .month select, .month button { flex: 1; }
+    #btnPending { border: 0; border-radius: 20px; padding: 9px 18px; font-size: 14px; font-weight: 700; color: #fff; background: #d97706; }
+    #btnPending.active { background: #fff; color: #d97706; }
     #tab, #newMonth { border: 0; border-radius: 20px; padding: 8px 12px; font-size: 14px; font-weight: 600; }
     #tab { color: #1a4fb4; background: #fff; }
     #newMonth { color: #fff; background: rgba(255, 255, 255, .22); }
@@ -75,6 +78,7 @@
         <h1 ondblclick="resetSettings()">Karuna Apartment</h1>
         <p>Collection &amp; Expense Entry</p>
       </div>
+      <button id="btnPending" onclick="switchTab('Pending')">Pending</button>
       <div class="month">
         <select id="tab" onchange="load(this.value)"></select>
         <button id="newMonth" onclick="createMonth()">+ New Month</button>
@@ -92,7 +96,6 @@
     <div class="tabs">
       <button id="btnCollection" class="active" onclick="switchTab('Collection')">Collection</button>
       <button id="btnExpense" onclick="switchTab('Expense')">Expense</button>
-      <button id="btnPending" onclick="switchTab('Pending')">Pending</button>
       <button id="btnSummary" onclick="switchTab('Summary')">Summary</button>
     </div>
 
